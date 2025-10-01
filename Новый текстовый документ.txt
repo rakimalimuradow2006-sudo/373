@@ -1,0 +1,169 @@
+import zipfile
+import os
+
+project_name = "aromabrand"
+os.makedirs(f"{project_name}/images", exist_ok=True)
+
+html = """<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>АромаБренд - Магазин духов</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>АромаБренд</h1>
+    <p>Погрузитесь в мир изысканных ароматов</p>
+    <a href="#catalog" class="btn">Перейти к каталогу</a>
+  </header>
+
+  <section class="about">
+    <h2>О нас</h2>
+    <p>Мы создаем уникальные парфюмы, вдохновленные природой и искусством. Каждый аромат — это история, рассказанная в нотах.</p>
+  </section>
+
+  <section class="catalog" id="catalog">
+    <h2>Каталог</h2>
+    <div class="products">
+      <div class="product">
+        <img src="images/perfume1.jpg" alt="Парфюм 1">
+        <h3>Rose Elegance</h3>
+        <p>Цветочный аромат с нотами розы и ванили</p>
+        <span>4 500 ₽</span>
+      </div>
+      <div class="product">
+        <img src="images/perfume2.jpg" alt="Парфюм 2">
+        <h3>Night Oud</h3>
+        <p>Восточный аромат с нотами уда и специй</p>
+        <span>5 200 ₽</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact">
+    <h2>Связаться с нами</h2>
+    <form>
+      <input type="text" placeholder="Ваше имя" required />
+      <input type="email" placeholder="Email" required />
+      <textarea placeholder="Ваше сообщение" required></textarea>
+      <button type="submit">Отправить</button>
+    </form>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 АромаБренд. Все права защищены.</p>
+  </footer>
+</body>
+</html>
+"""
+
+css = """body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #fff;
+  color: #333;
+}
+header {
+  background: url('images/hero.jpg') center/cover no-repeat;
+  color: white;
+  text-align: center;
+  padding: 100px 20px;
+}
+header h1 {
+  font-size: 3em;
+}
+header p {
+  font-size: 1.2em;
+  margin: 10px 0;
+}
+.btn {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 12px 24px;
+  background: #d6a4a4;
+  color: white;
+  text-decoration: none;
+  border-radius: 5px;
+}
+section {
+  padding: 60px 20px;
+  max-width: 1000px;
+  margin: auto;
+}
+.about, .catalog, .contact {
+  text-align: center;
+}
+.products {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+}
+.product {
+  background: #f9f9f9;
+  padding: 15px;
+  width: 220px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+.product img {
+  max-width: 100%;
+  border-radius: 5px;
+}
+.product h3 {
+  margin: 10px 0 5px;
+}
+.product span {
+  display: block;
+  margin-top: 10px;
+  font-weight: bold;
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 400px;
+  margin: auto;
+}
+input, textarea {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+button {
+  padding: 10px;
+  background: #d6a4a4;
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+footer {
+  background: #333;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+"""
+
+with open(f"{project_name}/index.html", "w", encoding="utf-8") as f:
+    f.write(html)
+
+with open(f"{project_name}/style.css", "w", encoding="utf-8") as f:
+    f.write(css)
+
+# Заглушки изображений
+for name in ["hero.jpg", "perfume1.jpg", "perfume2.jpg"]:
+    with open(f"{project_name}/images/{name}", "wb") as f:
+        f.write(b"")
+
+# Создание архива
+with zipfile.ZipFile(f"{project_name}.zip", "w") as zipf:
+    for foldername, _, filenames in os.walk(project_name):
+        for filename in filenames:
+            filepath = os.path.join(foldername, filename)
+            arcname = os.path.relpath(filepath, project_name)
+            zipf.write(filepath, arcname)
+
+print("Готово! Архив aromabrand.zip создан.")
